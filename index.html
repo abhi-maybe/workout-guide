@@ -395,6 +395,9 @@
 
 
 
+
+
+
   /* ═══ INJECTED:BUILD ═══ */
   /* ═══ DARK PALETTE ═══ */
   :root {
@@ -451,6 +454,15 @@
   .split-cell .pair { font-size: 12px; font-weight: 700; color: var(--text); }
   .split-cell .when { font-size: 10px; color: var(--text-tertiary); letter-spacing: .4px; margin-top: 2px; }
   @media (max-width: 480px) { .split-strip { grid-template-columns: 1fr; } }
+  .strip-note { font-size: 11px; color: var(--text-tertiary); margin: 12px 0 0; text-align: center; letter-spacing: .2px; }
+  .strip-note strong { color: var(--accent); }
+  .day-badge { flex-shrink: 0; }
+  .day-header-left { min-width: 0; }
+  @media (max-width: 480px) {
+    .day-header { gap: 10px; }
+    .day-header h3 { font-size: 15px; line-height: 1.25; }
+    .day-badge { font-size: 9px; padding: 3px 7px; letter-spacing: .5px; }
+  }
 
   @media print {
     :root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: #ccc; --border-light: #ddd;
@@ -470,13 +482,14 @@
 
   <div class="hero">
     <div class="hero-icon">🏋️</div>
-    <h1>Simple Split</h1>
-    <p class="subtitle">Back+Biceps · Chest+Triceps · Legs+Shoulders — <strong>each 2× weekly · Monday off</strong></p>
+    <h1>Train Every Day</h1>
+    <p class="subtitle">Back+Biceps · Chest+Triceps · Legs+Shoulders <strong>each 2× · plus shoulders, arms &amp; core · no rest day</strong></p>
     <div class="split-strip">
       <div class="split-cell"><div class="pair">Back + Biceps</div><div class="when">Tue heavy · Fri volume</div></div>
       <div class="split-cell"><div class="pair">Chest + Triceps</div><div class="when">Wed heavy · Sat volume</div></div>
       <div class="split-cell"><div class="pair">Legs + Shoulders</div><div class="when">Thu heavy · Sun volume</div></div>
     </div>
+    <p class="strip-note">7th session · <strong>Mon — shoulders, arms &amp; core</strong> · moderate, never maximal</p>
   </div>
 
   <div class="day-switcher" id="daySwitcher"></div>
@@ -487,20 +500,31 @@
     <span class="progress-pct" id="progressPct">0%</span>
   </div>
 
-  <!-- ═══ DAY 1 — REST DAY — OFF ═══ -->
-  <div class="day-card day-rest" data-day="1">
+  <!-- ═══ DAY 1 — SHOULDERS, ARMS & CORE ═══ -->
+  <div class="day-card day-push" data-day="1">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">1</div><div class="day-info"><h3>Rest Day — Off</h3><span class="day-label">Monday · off — walk, mobility, sleep</span></div></div>
-      <span class="day-badge lt">Off</span>
+      <div class="day-header-left"><div class="day-number">1</div><div class="day-info"><h3>Shoulders, Arms & Core</h3><span class="day-label">Monday · 6 exercises · 18 sets</span></div></div>
+      <span class="day-badge md">Volume</span>
     </div>
-    <div class="day-banner-note"><b>Monday is the only off day.</b> Sunday's legs + shoulders session is the longest of the week — this is where it gets absorbed. Walk, stretch, sleep. No lifting, no make-up session.</div>
-    <div class="ab-finisher"><div class="ab-finisher-title">🌙 Recovery Checklist</div><div class="ab-exercises">
-      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Easy walk</span><span class="detail">20–30 min</span></div>
-      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Mobility — hips + T-spine</span><span class="detail">10 min</span></div>
-      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Sleep</span><span class="detail">8 h target</span></div>
-      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Creatine</span><span class="detail">3 g</span></div>
+    <div class="day-banner-note">The seventh day: no rest, but nothing maximal. Shoulder and arm volume plus core — this is what turns the extra day into results instead of fatigue.</div>
+    <table class="exercise-table">
+      <thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>DB Shoulder Press</td><td class="sets-cell">3</td><td class="reps-cell">10–12</td><td class="rest-cell">90 sec</td><td class="notes-cell">Seated, controlled — moderate load only</td></tr>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>Cable Lateral Raises</td><td class="sets-cell">4</td><td class="reps-cell">15–20</td><td class="rest-cell">60 sec</td><td class="notes-cell">Side delt volume is what widens the frame</td></tr>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>Rear Delt Fly (Machine)</td><td class="sets-cell">3</td><td class="reps-cell">15</td><td class="rest-cell">60 sec</td><td class="notes-cell">Pull wide, 1 sec squeeze — posture insurance</td></tr>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>EZ-Bar Curl</td><td class="sets-cell">3</td><td class="reps-cell">10–12</td><td class="rest-cell">60 sec</td><td class="notes-cell">Elbows pinned, full stretch at the bottom</td></tr>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>Hammer Curls</td><td class="sets-cell">3</td><td class="reps-cell">12–15</td><td class="rest-cell">60 sec</td><td class="notes-cell">Brachialis = arm width</td></tr>
+        <tr><td class="check-cell"><div class="ex-check" onclick="toggleCheck(event,this)"></div></td><td>Wrist Curl (DB)</td><td class="sets-cell">2</td><td class="reps-cell">15–20</td><td class="rest-cell">45 sec</td><td class="notes-cell">Forearm flexors — cheap, never skipped</td></tr>
+      </tbody>
+    </table>
+    <div class="ab-finisher"><div class="ab-finisher-title">🔥 Core Finisher</div><div class="ab-exercises">
+      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Hanging Leg Raises</span><span class="detail">3 × 12</span></div>
+      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Cable Crunches</span><span class="detail">3 × 15</span></div>
+      <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Pallof Press</span><span class="detail">2 × 12/side</span></div>
     </div></div>
-    <div class="day-complete-banner">✅ Monday banked — recovery is training!</div>
+    <div class="strap-note">Keep everything 2 reps shy of failure — shoulders already work on Thursday and Sunday.</div>
+    <div class="day-complete-banner">✅ Day 1 Complete — shoulders, arms and core topped up!</div>
   </div>
   <!-- ═══ DAY 2 — BACK + BICEPS — A ═══ -->
   <div class="day-card day-pull" data-day="2">
@@ -656,7 +680,7 @@
       <div class="ab-exercise" onclick="toggleAb(this)"><div class="ab-check"></div><span class="name">Plank w/ Shoulder Taps</span><span class="detail">3 × 20</span></div>
     </div></div>
     <div class="strap-note">Optional finisher: farmer's walk 3 × 40 sec if grip and forearms are still fresh.</div>
-    <div class="day-complete-banner">✅ Day 7 Complete — Monday off earned! 🔥!</div>
+    <div class="day-complete-banner">✅ Day 7 Complete — seven for seven! 🔥!</div>
   </div>
 
   <div class="extras-toggle">
@@ -668,17 +692,17 @@
       <div class="rule-card"><span class="rule-icon">⬆️</span><div><h4>Add Weight</h4><p>+2.5–5 kg on compounds every 1–2 weeks, only when the top of the rep range is clean</p></div></div>
       <div class="rule-card"><span class="rule-icon">🎯</span><div><h4>A Days vs B Days</h4><p>A = 5–8 reps, 2–3 min rests, heavy. B = 10–15 reps, 60–90 sec, pump. Don't blur them</p></div></div>
       <div class="rule-card"><span class="rule-icon">📓</span><div><h4>Track Everything</h4><p>Logbook or app — non-negotiable. No numbers, no progression</p></div></div>
-      <div class="rule-card"><span class="rule-icon">😴</span><div><h4>Sleep</h4><p>7–9 hours. Monday is the only recovery day — use it properly</p></div></div>
+      <div class="rule-card"><span class="rule-icon">😴</span><div><h4>Sleep</h4><p>7–9 hours. With no rest day, sleep is the only recovery mechanism left — treat it as part of the program</p></div></div>
     </div>
 
     <div class="section-title"><span class="icon">⚙️</span> How This Split Works</div>
     <div class="rules-grid">
       <div class="rule-card"><span class="rule-icon">🔁</span><div><h4>2× Per Muscle Group</h4><p>Every pair repeats after 3 days: back Tue/Fri, chest Wed/Sat, legs + shoulders Thu/Sun</p></div></div>
       <div class="rule-card"><span class="rule-icon">🥇</span><div><h4>Big Lift First</h4><p>Compound for the main muscle first, paired smaller muscle after. Arms never precede rows or bench</p></div></div>
-      <div class="rule-card"><span class="rule-icon">🪫</span><div><h4>Deload Every 5th Week</h4><p>Cut sets by 40%, load to ~70%, keep the movements. Six sessions a week needs a scheduled exit ramp</p></div></div>
+      <div class="rule-card"><span class="rule-icon">🪫</span><div><h4>Deload Is Mandatory</h4><p>Seven sessions a week means week 5 deload is not optional: −40% sets, ~70% load. That week is what makes the other four work</p></div></div>
       <div class="rule-card"><span class="rule-icon">📉</span><div><h4>Autoregulate</h4><p>Resting HR +7 bpm, or under 6 h sleep → drop the top set and take 20% off the bar</p></div></div>
       <div class="rule-card"><span class="rule-icon">⏱️</span><div><h4>Cap the Session</h4><p>75 min ceiling — the legs + shoulders days will test this. Superset isolation work instead of adding sets</p></div></div>
-      <div class="rule-card"><span class="rule-icon">🚫</span><div><h4>Don't Stack Mondays</h4><p>Missed a session? Skip it. Making it up breaks the 3-day spacing that makes 2× frequency work</p></div></div>
+      <div class="rule-card"><span class="rule-icon">🚫</span><div><h4>Don't Stack Missed Days</h4><p>Missed a session? Skip it, don't double up. Two hard days back to back breaks the 3-day spacing the pairs rely on</p></div></div>
     </div>
 
     <div class="section-title"><span class="icon">💊</span> Supplement Protocol</div>
@@ -704,13 +728,13 @@
         <tr><td>Wider Chest</td><td>Press + fly on both chest days (Wed heavy, Sat volume)</td><td>2× / week</td></tr>
         <tr><td>Bigger Arms</td><td>Biceps on both back days, triceps on both chest days</td><td>2× / week each</td></tr>
         <tr><td>Big Legs</td><td>Squat/RDL day (Thu) + hack/BSS volume day (Sun)</td><td>2× / week</td></tr>
-        <tr><td>Broad Shoulders</td><td>Press on both leg days + 8 sets lateral raises</td><td>2× / week</td></tr>
-        <tr><td>Abs</td><td>Core finisher on all six training days</td><td>6× / week</td></tr>
+        <tr><td>Broad Shoulders</td><td>Press on both leg days + lateral raises on Mon, Thu, Sun</td><td>3× / week</td></tr>
+        <tr><td>Abs</td><td>Core finisher on all seven training days</td><td>7× / week</td></tr>
       </tbody>
     </table>
   </div>
 
-  <div class="footer">Generated by Hermes ⚡ · 2× weekly pairs · Monday off · Progressive overload wins</div>
+  <div class="footer">Generated by Hermes ⚡ · pairs 2× weekly + a 7th shoulder/arm day · no rest day</div>
 </div>
 
 <script>
@@ -812,12 +836,12 @@ function saveState() {
       abChecks: [...card.querySelectorAll('.ab-check')].map(c => c.classList.contains('checked'))
     };
   });
-  try { localStorage.setItem('workout-pairs-v4', JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem('workout-daily7-v5', JSON.stringify(state)); } catch (e) {}
 }
 
 function loadState() {
   try {
-    const state = JSON.parse(localStorage.getItem('workout-pairs-v4'));
+    const state = JSON.parse(localStorage.getItem('workout-daily7-v5'));
     if (!state) return;
     Object.entries(state).forEach(([day, data]) => {
       const card = document.querySelector(`.day-card[data-day="${day}"]`);
