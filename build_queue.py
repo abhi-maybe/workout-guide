@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Rebuild workout-guide index.html — simple 2x weekly split:
-   Back+Biceps / Chest+Triceps / Legs+Shoulders, each twice, Monday off. Dark theme.
+"""Rebuild workout-guide index.html — 7-session pairs split with a shiftable queue.
+   Back+Biceps / Chest+Triceps / Legs+Shoulders twice each + shoulders/arms/core. Dark theme.
 """
 import re, pathlib
 
@@ -135,7 +135,7 @@ DAYS = [
   "Day 1 Complete — shoulders, arms and core topped up"),
 
  (2, "day-pull", "Back + Biceps — A", "Tuesday", "Strength", "hv",
-  "First session back from rest: the heaviest pulling of the week. Big rows first, arms last.",
+  "First heavy pull of the cycle: rows and pull-ups while you are freshest. Big rows first, arms last.",
   [("Weighted Pull-Ups (Wide Grip)", 4, "6–8", "90 sec", "Lat width — V-taper"),
    ("Barbell Rows", 4, "6–8", "2 min", "Back thickness base, bar to lower ribs"),
    ("Cable Rows (Wide Grip)", 3, "10–12", "90 sec", "Squeeze mid-back, no shrug"),
@@ -199,7 +199,7 @@ DAYS = [
   None, "Day 6 Complete — Chest and triceps pumped"),
 
  (7, "day-legs", "Legs + Shoulders — B", "Sunday", "Hypertrophy", "md",
-  "Last session before the off day — volume legs, then shoulders. Nothing to save for tomorrow.",
+  "Last session of the cycle — volume legs, then shoulders. Finish it and the queue wraps to shoulders, arms & core.",
   [("Hack Squat", 4, "10–12", "2 min", "Best quad mass builder"),
    ("Bulgarian Split Squat", 3, "10–12/leg", "90 sec", "Fixes imbalance, quad sweep"),
    ("Hip Thrusts", 3, "12–15", "60 sec", "Glute size, 1 sec lockout"),
@@ -349,7 +349,7 @@ HTML = f"""<!DOCTYPE html>
 
     <div class="section-title"><span class="icon">🍽️</span> Nutrition Targets</div>
     <div class="nutrition-grid">
-      <div class="nutri-card nutri-cal"><div class="icon">🔥</div><div class="label">Daily Calories</div><div class="value">3,000 – 3,300</div><div class="unit">kcal · keep it flat on Monday too</div></div>
+      <div class="nutri-card nutri-cal"><div class="icon">🔥</div><div class="label">Daily Calories</div><div class="value">3,000 – 3,300</div><div class="unit">kcal · keep it flat on a day off too</div></div>
       <div class="nutri-card nutri-pro"><div class="icon">🥩</div><div class="label">Protein</div><div class="value">150 – 165g</div><div class="unit">per day</div></div>
       <div class="nutri-card"><div class="icon">🍗</div><div class="label">Pre-Workout</div><div class="value">Rice + Chicken</div><div class="unit">90 min before</div></div>
       <div class="nutri-card"><div class="icon">🥤</div><div class="label">Post-Workout</div><div class="value">~430–500</div><div class="unit">kcal · 35–40g protein</div></div>
@@ -574,10 +574,23 @@ function syncView() {{
   switchDay(Q.card);
 }}
 
+function clearCardTicks(cardNum) {{
+  const cardEl = document.querySelector('.day-card[data-day="' + cardNum + '"]');
+  if (!cardEl) return;
+  cardEl.querySelectorAll('.ex-check.checked, .ab-check.checked').forEach(function(el) {{ el.classList.remove('checked'); }});
+  cardEl.querySelectorAll('.row-done').forEach(function(el) {{ el.classList.remove('row-done'); }});
+  cardEl.querySelectorAll('.ab-exercise.done').forEach(function(el) {{ el.classList.remove('done'); }});
+  cardEl.querySelectorAll('.day-complete-banner').forEach(function(el) {{ el.classList.remove('show'); }});
+  cardEl.classList.remove('completed-day');
+  const nav = document.querySelector('.day-btn[data-day="' + cardNum + '"]');
+  if (nav) nav.classList.remove('completed');
+}}
+
 function qDone() {{
   const t = todayISO();
   const base = t >= Q.anchor ? t : Q.anchor;
   Q.history.push({{ card: Q.card, anchor: Q.anchor }});
+  clearCardTicks(Q.card);
   Q.card = Q.card % 7 + 1;
   Q.anchor = addDays(base, 1);
   saveQueue(); renderQueue(); syncView();

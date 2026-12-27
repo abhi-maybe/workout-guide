@@ -401,6 +401,7 @@
 
 
 
+
   /* ═══ INJECTED:BUILD ═══ */
   /* ═══ DARK PALETTE ═══ */
   :root {
@@ -582,7 +583,7 @@
       <div class="day-header-left"><div class="day-number">2</div><div class="day-info"><h3>Back + Biceps — A</h3><span class="day-label">7 exercises · 23 sets</span></div></div>
       <span class="day-badge hv">Strength</span>
     </div>
-    <div class="day-banner-note">First session back from rest: the heaviest pulling of the week. Big rows first, arms last.</div>
+    <div class="day-banner-note">First heavy pull of the cycle: rows and pull-ups while you are freshest. Big rows first, arms last.</div>
     <table class="exercise-table">
       <thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Notes</th></tr></thead>
       <tbody>
@@ -711,7 +712,7 @@
       <div class="day-header-left"><div class="day-number">7</div><div class="day-info"><h3>Legs + Shoulders — B</h3><span class="day-label">8 exercises · 30 sets</span></div></div>
       <span class="day-badge md">Hypertrophy</span>
     </div>
-    <div class="day-banner-note">Last session before the off day — volume legs, then shoulders. Nothing to save for tomorrow.</div>
+    <div class="day-banner-note">Last session of the cycle — volume legs, then shoulders. Finish it and the queue wraps to shoulders, arms & core.</div>
     <table class="exercise-table">
       <thead><tr><th></th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Notes</th></tr></thead>
       <tbody>
@@ -764,7 +765,7 @@
 
     <div class="section-title"><span class="icon">🍽️</span> Nutrition Targets</div>
     <div class="nutrition-grid">
-      <div class="nutri-card nutri-cal"><div class="icon">🔥</div><div class="label">Daily Calories</div><div class="value">3,000 – 3,300</div><div class="unit">kcal · keep it flat on Monday too</div></div>
+      <div class="nutri-card nutri-cal"><div class="icon">🔥</div><div class="label">Daily Calories</div><div class="value">3,000 – 3,300</div><div class="unit">kcal · keep it flat on a day off too</div></div>
       <div class="nutri-card nutri-pro"><div class="icon">🥩</div><div class="label">Protein</div><div class="value">150 – 165g</div><div class="unit">per day</div></div>
       <div class="nutri-card"><div class="icon">🍗</div><div class="label">Pre-Workout</div><div class="value">Rice + Chicken</div><div class="unit">90 min before</div></div>
       <div class="nutri-card"><div class="icon">🥤</div><div class="label">Post-Workout</div><div class="value">~430–500</div><div class="unit">kcal · 35–40g protein</div></div>
@@ -999,10 +1000,23 @@ function syncView() {
   switchDay(Q.card);
 }
 
+function clearCardTicks(cardNum) {
+  const cardEl = document.querySelector('.day-card[data-day="' + cardNum + '"]');
+  if (!cardEl) return;
+  cardEl.querySelectorAll('.ex-check.checked, .ab-check.checked').forEach(function(el) { el.classList.remove('checked'); });
+  cardEl.querySelectorAll('.row-done').forEach(function(el) { el.classList.remove('row-done'); });
+  cardEl.querySelectorAll('.ab-exercise.done').forEach(function(el) { el.classList.remove('done'); });
+  cardEl.querySelectorAll('.day-complete-banner').forEach(function(el) { el.classList.remove('show'); });
+  cardEl.classList.remove('completed-day');
+  const nav = document.querySelector('.day-btn[data-day="' + cardNum + '"]');
+  if (nav) nav.classList.remove('completed');
+}
+
 function qDone() {
   const t = todayISO();
   const base = t >= Q.anchor ? t : Q.anchor;
   Q.history.push({ card: Q.card, anchor: Q.anchor });
+  clearCardTicks(Q.card);
   Q.card = Q.card % 7 + 1;
   Q.anchor = addDays(base, 1);
   saveQueue(); renderQueue(); syncView();
