@@ -402,6 +402,7 @@
 
 
 
+
   /* ═══ INJECTED:BUILD ═══ */
   /* ═══ DARK PALETTE ═══ */
   :root {
@@ -973,7 +974,8 @@ function renderQueue() {
   }
 
   btnDone.hidden = !due;
-  btnOff.hidden = !due;
+  btnOff.hidden = false;
+  btnOff.textContent = due ? 'Take today off' : 'Push +1 day';
   btnTrain.hidden = due;
   btnUndo.hidden = Q.history.length === 0;
 
@@ -1024,9 +1026,9 @@ function qDone() {
 
 function qOff() {
   const t = todayISO();
-  if (t < Q.anchor) return;
+  const base = t >= Q.anchor ? t : Q.anchor;
   Q.history.push({ card: Q.card, anchor: Q.anchor });
-  Q.anchor = addDays(t, 1);
+  Q.anchor = addDays(base, 1);
   saveQueue(); renderQueue(); syncView();
 }
 
