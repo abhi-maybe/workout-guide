@@ -393,6 +393,7 @@ function toggleCheck(event, el) {{
   row.classList.toggle('row-done', el.classList.contains('checked'));
   updateProgress();
   checkDayComplete(row.closest('.day-card'));
+  saveState();
 }}
 
 function toggleAb(el) {{
@@ -401,6 +402,7 @@ function toggleAb(el) {{
   el.classList.toggle('done', check.classList.contains('checked'));
   updateProgress();
   checkDayComplete(el.closest('.day-card'));
+  saveState();
 }}
 
 function checkDayComplete(dayCard) {{
@@ -484,6 +486,8 @@ function loadState() {{
 }}
 
 document.addEventListener('click', () => setTimeout(saveState, 100));
+window.addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', () => {{ if (document.visibilityState === 'hidden') saveState(); }});
 loadState();
 
 /* ═══ SHIFTABLE QUEUE — a cursor over the 7-session cycle ═══ */
