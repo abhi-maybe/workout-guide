@@ -398,6 +398,9 @@
 
 
 
+
+
+
   /* ═══ INJECTED:BUILD ═══ */
   /* ═══ DARK PALETTE ═══ */
   :root {
@@ -464,6 +467,38 @@
     .day-badge { font-size: 9px; padding: 3px 7px; letter-spacing: .5px; }
   }
 
+  /* ═══ SHIFTABLE QUEUE ═══ */
+  .queue-bar { display:flex; align-items:center; justify-content:space-between; gap:14px;
+               background:var(--surface); border:1px solid var(--border); border-left:2px solid var(--accent);
+               border-radius:var(--radius); padding:14px 16px; margin:16px 0 10px; box-shadow:var(--shadow-sm); }
+  .q-left { min-width:0; }
+  .q-kicker { font-size:9px; letter-spacing:1.4px; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  .q-title { font-size:15px; font-weight:700; margin-top:2px; }
+  .q-sub { font-size:11px; color:var(--text-tertiary); margin-top:2px; }
+  .q-actions { display:flex; gap:8px; flex-shrink:0; }
+  .q-btn { border:1px solid var(--border); background:var(--surface-hover); color:var(--text-secondary);
+           border-radius:8px; padding:8px 12px; font-size:11px; font-weight:600; cursor:pointer;
+           transition:border-color .15s, color .15s; white-space:nowrap; }
+  .q-btn:hover { border-color:var(--accent); color:var(--text); }
+  .q-btn.primary { background:rgba(81,207,102,.14); border-color:rgba(81,207,102,.40); color:var(--green); }
+  .q-btn.ghost { background:transparent; }
+  .queue-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:0 0 18px; }
+  .q-day { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 6px; text-align:center; }
+  .q-day .d { font-size:9px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.6px; }
+  .q-day .s { font-size:10px; font-weight:700; margin-top:3px; line-height:1.2; }
+  .q-day.rest .s { color:var(--text-tertiary); font-weight:500; }
+  .q-day.today { border-color:var(--accent); }
+  .q-day.today .d { color:var(--accent); }
+  .day-btn { position:relative; }
+  .day-btn.due::after { content:''; position:absolute; top:4px; right:4px; width:5px; height:5px;
+                        border-radius:50%; background:var(--green); }
+  @media (max-width: 700px) { .queue-strip { grid-template-columns:repeat(4,1fr); } }
+  @media (max-width: 480px) {
+    .queue-bar { flex-direction:column; align-items:stretch; gap:10px; }
+    .q-actions { justify-content:space-between; }
+    .q-btn { flex:1; text-align:center; }
+  }
+
   @media print {
     :root { --bg: #fff; --surface: #fff; --surface-hover: #fff; --border: #ccc; --border-light: #ddd;
             --text: #000; --text-secondary: #333; --text-tertiary: #666; --accent: #1c7ed6; }
@@ -483,19 +518,34 @@
   <div class="hero">
     <div class="hero-icon">🏋️</div>
     <h1>Train Every Day</h1>
-    <p class="subtitle">Back+Biceps · Chest+Triceps · Legs+Shoulders <strong>each 2× · plus shoulders, arms &amp; core · no rest day</strong></p>
+    <p class="subtitle">Back+Biceps · Chest+Triceps · Legs+Shoulders <strong>each 2× · 7 sessions · shiftable queue</strong></p>
     <div class="split-strip">
-      <div class="split-cell"><div class="pair">Back + Biceps</div><div class="when">Tue heavy · Fri volume</div></div>
-      <div class="split-cell"><div class="pair">Chest + Triceps</div><div class="when">Wed heavy · Sat volume</div></div>
-      <div class="split-cell"><div class="pair">Legs + Shoulders</div><div class="when">Thu heavy · Sun volume</div></div>
+      <div class="split-cell"><div class="pair">Back + Biceps</div><div class="when">A heavy · B volume</div></div>
+      <div class="split-cell"><div class="pair">Chest + Triceps</div><div class="when">A heavy · B volume</div></div>
+      <div class="split-cell"><div class="pair">Legs + Shoulders</div><div class="when">A heavy · B volume</div></div>
     </div>
-    <p class="strip-note">7th session · <strong>Mon — shoulders, arms &amp; core</strong> · moderate, never maximal</p>
+    <p class="strip-note">7th session · <strong>shoulders, arms &amp; core</strong> · moderate, never maximal</p>
   </div>
 
   <div class="day-switcher" id="daySwitcher"></div>
 
+  <div class="queue-bar">
+    <div class="q-left">
+      <span class="q-kicker" id="qKick">Next session</span>
+      <div class="q-title" id="qTitle">—</div>
+      <div class="q-sub" id="qSub">—</div>
+    </div>
+    <div class="q-actions">
+      <button class="q-btn primary" id="btnDone" onclick="qDone()">✓ Done — next</button>
+      <button class="q-btn" id="btnOff" onclick="qOff()">Take today off</button>
+      <button class="q-btn primary" id="btnTrain" onclick="qTrainNow()">Train today</button>
+      <button class="q-btn ghost" id="btnUndo" onclick="qUndo()" title="Undo last change">↶</button>
+    </div>
+  </div>
+  <div class="queue-strip" id="queueStrip"></div>
+
   <div class="progress-section">
-    <span class="progress-label">Today's Progress</span>
+    <span class="progress-label">Session Progress</span>
     <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill"></div></div>
     <span class="progress-pct" id="progressPct">0%</span>
   </div>
@@ -503,7 +553,7 @@
   <!-- ═══ DAY 1 — SHOULDERS, ARMS & CORE ═══ -->
   <div class="day-card day-push" data-day="1">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">1</div><div class="day-info"><h3>Shoulders, Arms & Core</h3><span class="day-label">Monday · 6 exercises · 18 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">1</div><div class="day-info"><h3>Shoulders, Arms & Core</h3><span class="day-label">6 exercises · 18 sets</span></div></div>
       <span class="day-badge md">Volume</span>
     </div>
     <div class="day-banner-note">The seventh day: no rest, but nothing maximal. Shoulder and arm volume plus core — this is what turns the extra day into results instead of fatigue.</div>
@@ -529,7 +579,7 @@
   <!-- ═══ DAY 2 — BACK + BICEPS — A ═══ -->
   <div class="day-card day-pull" data-day="2">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">2</div><div class="day-info"><h3>Back + Biceps — A</h3><span class="day-label">Tuesday · 7 exercises · 23 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">2</div><div class="day-info"><h3>Back + Biceps — A</h3><span class="day-label">7 exercises · 23 sets</span></div></div>
       <span class="day-badge hv">Strength</span>
     </div>
     <div class="day-banner-note">First session back from rest: the heaviest pulling of the week. Big rows first, arms last.</div>
@@ -555,7 +605,7 @@
   <!-- ═══ DAY 3 — CHEST + TRICEPS — A ═══ -->
   <div class="day-card day-push" data-day="3">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">3</div><div class="day-info"><h3>Chest + Triceps — A</h3><span class="day-label">Wednesday · 7 exercises · 20 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">3</div><div class="day-info"><h3>Chest + Triceps — A</h3><span class="day-label">7 exercises · 20 sets</span></div></div>
       <span class="day-badge hv">Strength</span>
     </div>
     <div class="day-banner-note">Heavy pressing day. Bench first, triceps after — never the other way round.</div>
@@ -580,7 +630,7 @@
   <!-- ═══ DAY 4 — LEGS + SHOULDERS — A ═══ -->
   <div class="day-card day-legs" data-day="4">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">4</div><div class="day-info"><h3>Legs + Shoulders — A</h3><span class="day-label">Thursday · 7 exercises · 28 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">4</div><div class="day-info"><h3>Legs + Shoulders — A</h3><span class="day-label">7 exercises · 28 sets</span></div></div>
       <span class="day-badge hv">Strength</span>
     </div>
     <div class="day-banner-note">The long day: squats heavy, then overhead work. Superset laterals with calf raises if you're short on time.</div>
@@ -606,7 +656,7 @@
   <!-- ═══ DAY 5 — BACK + BICEPS — B ═══ -->
   <div class="day-card day-pull" data-day="5">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">5</div><div class="day-info"><h3>Back + Biceps — B</h3><span class="day-label">Friday · 8 exercises · 26 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">5</div><div class="day-info"><h3>Back + Biceps — B</h3><span class="day-label">8 exercises · 26 sets</span></div></div>
       <span class="day-badge md">Hypertrophy</span>
     </div>
     <div class="day-banner-note">Volume day: lighter loads, more reps, chase the pump. Straps off for the grip work.</div>
@@ -633,7 +683,7 @@
   <!-- ═══ DAY 6 — CHEST + TRICEPS — B ═══ -->
   <div class="day-card day-push" data-day="6">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">6</div><div class="day-info"><h3>Chest + Triceps — B</h3><span class="day-label">Saturday · 7 exercises · 19 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">6</div><div class="day-info"><h3>Chest + Triceps — B</h3><span class="day-label">7 exercises · 19 sets</span></div></div>
       <span class="day-badge md">Hypertrophy</span>
     </div>
     <div class="day-banner-note">Second chest hit, four days after the heavy one. Higher reps, stricter form, less load.</div>
@@ -658,7 +708,7 @@
   <!-- ═══ DAY 7 — LEGS + SHOULDERS — B ═══ -->
   <div class="day-card day-legs" data-day="7">
     <div class="day-header">
-      <div class="day-header-left"><div class="day-number">7</div><div class="day-info"><h3>Legs + Shoulders — B</h3><span class="day-label">Sunday · 8 exercises · 30 sets</span></div></div>
+      <div class="day-header-left"><div class="day-number">7</div><div class="day-info"><h3>Legs + Shoulders — B</h3><span class="day-label">8 exercises · 30 sets</span></div></div>
       <span class="day-badge md">Hypertrophy</span>
     </div>
     <div class="day-banner-note">Last session before the off day — volume legs, then shoulders. Nothing to save for tomorrow.</div>
@@ -702,7 +752,7 @@
       <div class="rule-card"><span class="rule-icon">🪫</span><div><h4>Deload Is Mandatory</h4><p>Seven sessions a week means week 5 deload is not optional: −40% sets, ~70% load. That week is what makes the other four work</p></div></div>
       <div class="rule-card"><span class="rule-icon">📉</span><div><h4>Autoregulate</h4><p>Resting HR +7 bpm, or under 6 h sleep → drop the top set and take 20% off the bar</p></div></div>
       <div class="rule-card"><span class="rule-icon">⏱️</span><div><h4>Cap the Session</h4><p>75 min ceiling — the legs + shoulders days will test this. Superset isolation work instead of adding sets</p></div></div>
-      <div class="rule-card"><span class="rule-icon">🚫</span><div><h4>Don't Stack Missed Days</h4><p>Missed a session? Skip it, don't double up. Two hard days back to back breaks the 3-day spacing the pairs rely on</p></div></div>
+      <div class="rule-card"><span class="rule-icon">🔀</span><div><h4>Shift, Don't Skip</h4><p>A day off never deletes a session — it moves the whole queue forward one day. The cycle order and its 3-day spacing survive intact</p></div></div>
     </div>
 
     <div class="section-title"><span class="icon">💊</span> Supplement Protocol</div>
@@ -741,11 +791,11 @@
 const jsDay = new Date().getDay();
 const today = jsDay === 0 ? 7 : jsDay;
 
-const dayNames = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const dayNames = ['', 'Shoulders', 'Back A', 'Chest A', 'Legs A', 'Back B', 'Chest B', 'Legs B'];
 const switcher = document.getElementById('daySwitcher');
 for (let i = 1; i <= 7; i++) {
   const btn = document.createElement('div');
-  btn.className = 'day-btn' + (i === today ? ' today' : '');
+  btn.className = 'day-btn';
   btn.dataset.day = i;
   btn.innerHTML = `${i}<span class="day-name">${dayNames[i]}</span>`;
   btn.onclick = () => switchDay(i);
@@ -860,6 +910,134 @@ function loadState() {
 
 document.addEventListener('click', () => setTimeout(saveState, 100));
 loadState();
+
+/* ═══ SHIFTABLE QUEUE — a cursor over the 7-session cycle ═══ */
+const QKEY = 'workout-queue-v1';
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const parseISO = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); };
+const diffDays = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const prettyDate = s => parseISO(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+const todayISO = () => isoOf(new Date());
+
+let Q = null;
+
+function defaultQueue() {
+  const wd = new Date().getDay();
+  return { card: wd === 0 ? 7 : wd, anchor: todayISO(), history: [] };
+}
+
+function loadQueue() {
+  try {
+    const raw = localStorage.getItem(QKEY);
+    Q = raw ? JSON.parse(raw) : null;
+  } catch (e) { Q = null; }
+  if (!Q || !Q.card || !Q.anchor) Q = defaultQueue();
+  if (!Array.isArray(Q.history)) Q.history = [];
+}
+
+function saveQueue() {
+  try { localStorage.setItem(QKEY, JSON.stringify(Q)); } catch (e) {}
+}
+
+function sessionTitles() {
+  const map = {};
+  document.querySelectorAll('.day-card').forEach(c => { map[c.dataset.day] = c.querySelector('h3').textContent; });
+  return map;
+}
+
+function renderQueue() {
+  const t = todayISO();
+  const due = t >= Q.anchor;
+  const titles = sessionTitles();
+  const kick = document.getElementById('qKick');
+  const title = document.getElementById('qTitle');
+  const sub = document.getElementById('qSub');
+  const btnDone = document.getElementById('btnDone');
+  const btnOff = document.getElementById('btnOff');
+  const btnTrain = document.getElementById('btnTrain');
+  const btnUndo = document.getElementById('btnUndo');
+
+  if (due) {
+    kick.textContent = t === Q.anchor ? 'Next session · due today' : 'Overdue';
+    title.textContent = titles[Q.card];
+    sub.textContent = t === Q.anchor
+      ? 'Finish it, or take the day off — the queue shifts and nothing is skipped'
+      : 'Was due ' + prettyDate(Q.anchor) + ' — do it now, or push the queue forward';
+  } else {
+    kick.textContent = 'Rest day';
+    title.textContent = 'Nothing due today';
+    sub.textContent = 'Next: ' + titles[Q.card] + ' · ' + prettyDate(Q.anchor);
+  }
+
+  btnDone.hidden = !due;
+  btnOff.hidden = !due;
+  btnTrain.hidden = due;
+  btnUndo.hidden = Q.history.length === 0;
+
+  const strip = document.getElementById('queueStrip');
+  strip.innerHTML = '';
+  /* When overdue, anchor the strip on today (the pending session is done today),
+     not on the missed date — otherwise the preview would silently skip sessions. */
+  const eff = Q.anchor > t ? Q.anchor : t;
+  for (let i = 0; i < 7; i++) {
+    const date = addDays(t, i);
+    const cell = document.createElement('div');
+    cell.className = 'q-day' + (i === 0 ? ' today' : '') + (date < eff ? ' rest' : '');
+    const label = i === 0 ? 'Today' : prettyDate(date).replace(',', '');
+    const sess = date < eff
+      ? 'Rest'
+      : dayNames[((Q.card - 1 + diffDays(eff, date)) % 7) + 1];
+    cell.innerHTML = '<div class="d">' + label + '</div><div class="s">' + sess + '</div>';
+    strip.appendChild(cell);
+  }
+}
+
+function syncView() {
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.toggle('due', parseInt(b.dataset.day) === Q.card));
+  switchDay(Q.card);
+}
+
+function qDone() {
+  const t = todayISO();
+  const base = t >= Q.anchor ? t : Q.anchor;
+  Q.history.push({ card: Q.card, anchor: Q.anchor });
+  Q.card = Q.card % 7 + 1;
+  Q.anchor = addDays(base, 1);
+  saveQueue(); renderQueue(); syncView();
+}
+
+function qOff() {
+  const t = todayISO();
+  if (t < Q.anchor) return;
+  Q.history.push({ card: Q.card, anchor: Q.anchor });
+  Q.anchor = addDays(t, 1);
+  saveQueue(); renderQueue(); syncView();
+}
+
+function qTrainNow() {
+  const t = todayISO();
+  if (Q.anchor <= t) return;
+  Q.history.push({ card: Q.card, anchor: Q.anchor });
+  Q.anchor = t;
+  saveQueue(); renderQueue(); syncView();
+}
+
+function qUndo() {
+  const prev = Q.history.pop();
+  if (!prev) return;
+  Q.card = prev.card;
+  Q.anchor = prev.anchor;
+  saveQueue(); renderQueue(); syncView();
+}
+
+function initQueue() {
+  loadQueue();
+  renderQueue();
+  syncView();
+}
+initQueue();
 </script>
 
 </body>
